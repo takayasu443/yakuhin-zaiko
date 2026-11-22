@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c8599">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="薬品在庫">
+<title>CM農場 薬品在庫アプリ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">薬品</span>
+    <div>
+      <div class="title">CM農場 薬品在庫 <span class="tag" style="background:#fff3bf;color:#7a5b00">試験版</span></div>
+      <div class="sub"><span id="who">未設定</span> · <span id="sync-label" aria-live="polite">端末のみ</span></div>
+    </div>
+  </div>
+  <button id="sync-btn" class="icon-btn" title="今すぐ同期" aria-label="今すぐ同期">
+    <span id="sync-dot" class="dot off"></span>⟳
+  </button>
+</header>
+
+<div id="banner" class="banner hidden" role="status"></div>
+
+<main id="view"></main>
+
+<nav id="tabs" aria-label="メニュー">
+  <button data-tab="out"><span class="ic" aria-hidden="true">🗑</span>廃棄</button>
+  <button data-tab="in"><span class="ic" aria-hidden="true">📥</span>入荷</button>
+  <button data-tab="stock"><span class="ic" aria-hidden="true">📦</span>在庫</button>
+  <button data-tab="log"><span class="ic" aria-hidden="true">🕒</span>履歴</button>
+  <button data-tab="settings"><span class="ic" aria-hidden="true">⚙️</span>設定</button>
+</nav>
+
+<div id="sheet" class="sheet hidden" role="dialog" aria-modal="true">
+  <div class="sheet-bg"></div>
+  <div class="sheet-body"></div>
+</div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script src="core.js"></script>
+<script src="items-default.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

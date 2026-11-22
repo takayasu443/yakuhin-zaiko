@@ -1,0 +1,30 @@
+{
+  "name": "CM農場 薬品在庫アプリ",
+  "short_name": "薬品在庫",
+  "description": "CM農場・別棟の薬品（瓶）の入荷と使用後廃棄をスマホで記録し、薬品棚卸表の代わりに全員のスマホで共有する",
+  "lang": "ja",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6fa",
+  "theme_color": "#0c8599",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
