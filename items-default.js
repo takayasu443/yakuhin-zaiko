@@ -194,7 +194,7 @@ window.DEFAULT_ITEMS = [
  },
  {
   "id": "y_cm_17",
-  "name": "PRRS",
+  "name": "PRRS（CM）",
   "spec": "",
   "unit": "本",
   "category": "薬品",
@@ -230,7 +230,7 @@ window.DEFAULT_ITEMS = [
  },
  {
   "id": "y_bk_03",
-  "name": "PRRSワクチン",
+  "name": "PRRS（別棟）",
   "spec": "",
   "unit": "本",
   "category": "薬品",
