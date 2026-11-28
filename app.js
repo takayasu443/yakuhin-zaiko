@@ -1,9 +1,11 @@
-/* CM農場 薬品在庫アプリ（薬品棚卸表のアプリ化）  v1.0.1
+/* CM農場 薬品在庫アプリ（薬品棚卸表のアプリ化）  v1.0.2
  * 在庫アプリ（入出庫）v1.3.6 から分岐した別アプリ。通信方法（Dropbox 共有フォルダ・端末ごとの記録ファイル）は同じ。
  * 在庫アプリとは混ざらないようにしてある：
  *   ・公開URLが別、Dropbox の保存先フォルダが別（CM農場薬品在庫アプリ）
  *   ・端末内の保存キーが別（yk_…。在庫アプリは zk_…。同じ github.io でも互いに読まない）
  *   ・招待リンクの形が別（#ysetup=、中身の項目名も別）。互いのリンクを貼っても「不正」として取り込まない
+ * v1.0.2（2026-11-29）PRRS は両農場で使うので在庫を1つにまとめ（入荷は一括）、廃棄するときだけ農場（CM農場／別棟）を選ぶ。
+ *   対象は SHARED_ITEMS の品目だけ。廃棄した農場は記録の stage に入る。1農場に集約したら SHARED_ITEMS から外し、品目の農場を直す
  * v1.0.0（2026-11-27）「試験版」の表示を外す（12/1 から本格運用）
  * ちがい：
  *   ・置き場は「CM農場」「別棟」。同じ薬品でも農場ごとに別の在庫
@@ -13,7 +15,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.0.2';
 const C = window.ZKCore;
 const { CATEGORIES, LOCATIONS, STAGES, DAY, fingerprint, readQty, validateEvents, validateItems, validateExpected, validateSettings, pruneExpected, mergeEvents, mergeById, apiArg, b64url, unb64url, receiptEventId } = C;
 const DEFAULT_USERS = ['富樫', '富士', '宮本', '直人', '土居', '福田', '千葉', '古内'];
@@ -232,7 +234,7 @@ function bindChips(root, onChange) {
 function filteredItems(includeInactive = false) {
   const f = state.filters; const q = f.q.trim().toLowerCase();
   return state.items.filter((it) => (includeInactive || it.active !== false) &&
-    (!f.loc || it.location === f.loc) && (!f.cat || it.category === f.cat) &&
+    (!f.loc || it.location === f.loc || it.location === SHARED_LOC) && (!f.cat || it.category === f.cat) &&
     (!q || (it.name + ' ' + it.spec + ' ' + it.supplier).toLowerCase().includes(q)))
     .sort((x, y) => x.name.localeCompare(y.name, 'ja') || LOCATIONS.indexOf(x.location) - LOCATIONS.indexOf(y.location));   // あいうえお順（同じ薬品は CM農場 → 別棟）
 }
@@ -246,7 +248,7 @@ function itemRow(it, s, extra = '') {
 const evName = (e) => { const it = e.itemId && itemById(e.itemId); return it ? it.name : (e.name || '(削除済み品目)'); };
 const evUnit = (e) => { const it = e.itemId && itemById(e.itemId); return it ? it.unit : (e.unit || ''); };
 /** 「誰が／どこへ」の表示：持ち出しは持ち出し先、その他のときは名前も */
-const evWho = (e) => (e.type === 'out' && e.stage) ? (e.stage + (e.stage === 'その他' && e.user ? '・' + e.user : '')) : (e.user || '—');
+const evWho = (e) => (e.type === 'out' && e.stage) ? (e.stage + ' で廃棄' + (e.user ? '・' + e.user : '')) : (e.user || '—');
 
 // ---------- タブ：持ち出し／入荷 ----------
 function renderPick(mode) {
@@ -271,16 +273,21 @@ function renderPick(mode) {
 }
 
 /** 使用後廃棄／入荷の数量入力。どちらも農場（CM農場・別棟）ごとの在庫に反映する */
+/** 両農場で使う品目（在庫は1つ、廃棄のときだけ農場を選ぶ）。v1.0.2：PRRS */
+const SHARED_ITEMS = ['y_cm_17'];
+const SHARED_LOC = 'CM農場・別棟';
 function openQtySheet(it, mode) {
   if (!it) return;
+  const shared = SHARED_ITEMS.includes(it.id); const farmSel = { v: '' };
   const isOut = mode === 'out'; const { stock } = computeStock(); const cur = stock[it.id] || 0;
   const hasExpected = !isOut && waitingExpected().some((x) => x.itemId === it.id);
   const body = openSheet(`
     <h2>${esc(it.name)}</h2>
     <div class="muted small">${esc(it.spec || '')} ${tags(it)}</div>
-    <div class="row" style="margin-top:8px"><div class="grow">${esc(it.location)} の在庫</div><div style="font-size:20px;font-weight:700">${cur} ${esc(it.unit)}</div></div>
+    <div class="row" style="margin-top:8px"><div class="grow">${shared ? '在庫（両農場の合計）' : esc(it.location) + ' の在庫'}</div><div style="font-size:20px;font-weight:700">${cur} ${esc(it.unit)}</div></div>
     ${hasExpected ? '<p class="small" style="color:var(--warn);margin:6px 0 0">※ この薬品は「入荷待ち」に予定があります。発注した分が届いたときは、入荷タブの上にある「入荷した」から登録してください（予定が消えます）。</p>' : ''}
     ${isOut ? '<p class="small muted" style="margin:6px 0 0">使い終わって廃棄した本数を入れます（在庫から減ります）。</p>' : ''}
+    ${isOut && shared ? `<div class="field"><label>どちらの農場で使った？</label><div class="user-grid" id="farms" style="grid-template-columns:1fr 1fr">${LOCATIONS.map((l) => `<button type="button" data-farm="${esc(l)}">${esc(l)}</button>`).join('')}</div></div>` : ''}
     <div class="stepper"><button id="minus" aria-label="1減らす">−</button><input id="qty" type="number" inputmode="numeric" min="1" step="1" value="1" aria-label="数量"><button id="plus" aria-label="1増やす">＋</button></div>
     <div class="quick">${[1, 2, 5, 10].map((n) => `<button data-q="${n}">${n}</button>`).join('')}</div>
     <div class="field"><label for="by-name">${isOut ? '廃棄した人' : '受け取った人'}（任意）</label><input id="by-name" list="names" value="${esc(state.cfg.user)}" maxlength="50" placeholder="例：古内"><datalist id="names">${state.users.map((u) => `<option value="${esc(u)}">`).join('')}</datalist></div>
@@ -291,17 +298,20 @@ function openQtySheet(it, mode) {
   $('#minus', body).onclick = () => setQ(+qty.value - 1);
   $('#plus', body).onclick = () => setQ(+qty.value + 1);
   body.querySelectorAll('[data-q]').forEach((b) => b.onclick = () => setQ(+b.dataset.q));
+  body.querySelectorAll('#farms button').forEach((b) => b.onclick = () => { farmSel.v = b.dataset.farm; body.querySelectorAll('#farms button').forEach((x) => x.classList.toggle('active', x === b)); });
   $('#cancel', body).onclick = closeSheet;
   $('#go', body).onclick = () => {
+    if (isOut && shared && !farmSel.v) { toast('どちらの農場で使ったか選んでください'); return; }
     let n; try { n = readQty(qty.value, mode); } catch (e) { toast(e.message); qty.focus(); return; }
     const ev = { type: mode, itemId: it.id, qty: n, note: $('#note', body).value.trim(), user: $('#by-name', body).value.trim() };
+    if (isOut && shared) ev.stage = farmSel.v;      // 廃棄した農場
     if (isOut && cur - n < 0 && !confirm(`在庫(${cur})より多い数です。このまま登録しますか？\n（在庫数が合っていない場合は、あとで「在庫」→ 棚卸 で直せます）`)) return;
     try { addEvent(ev); }
     catch (e) { console.error(e); toast(SAVE_FAIL_MSG, 6000); return; }     // 画面は閉じない
     rememberUser(ev.user);
     closeSheet();
     const after = computeStock().stock[it.id] || 0;
-    toast(`${isOut ? '使用後廃棄' : '入荷'} ${it.name}（${it.location}） ${n}${it.unit}（在庫 ${after}）`);
+    toast(`${isOut ? '使用後廃棄' : '入荷'} ${it.name}（${ev.stage || it.location}） ${n}${it.unit}（在庫 ${after}）`);
     render();
   };
   setTimeout(() => qty.select(), 50);
@@ -552,7 +562,7 @@ function openEditSheet(it) {
     </div>
     <div class="row">
       <div class="field grow"><label for="f-cat">種別</label><select id="f-cat">${opt(CATEGORIES, it.category)}</select></div>
-      <div class="field grow"><label for="f-loc">農場</label><select id="f-loc">${opt(LOCATIONS, it.location)}</select></div>
+      <div class="field grow"><label for="f-loc">農場</label><select id="f-loc">${opt(LOCATIONS.includes(it.location) ? LOCATIONS : LOCATIONS.concat(it.location), it.location)}</select></div>
     </div>
     <div class="field"><label for="f-sup">仕入先</label><input id="f-sup" value="${esc(it.supplier)}" list="sups" placeholder="アスコ・小田島・アグロ・大竹先生・食創" maxlength="100"><datalist id="sups">${[...new Set(state.items.map((i) => i.supplier).filter(Boolean))].map((s) => `<option value="${esc(s)}">`).join('')}</datalist></div>
     <div class="field"><label for="f-use">使用間隔の目安（日）：この日数を超えて使用（廃棄）が無いとアラート（0=なし）</label><input id="f-use" type="number" inputmode="numeric" min="0" step="1" value="${it.useDays || 0}"></div>
@@ -612,7 +622,7 @@ function renderLog() {
 }
 function exportCSV() {
   const { voided } = computeStock();
-  const rows = [['日時', '種類', '品名', '規格', '数量', '単位', '農場', '持ち出し先（未使用）', '担当', 'メモ', '取消']];
+  const rows = [['日時', '種類', '品名', '規格', '数量', '単位', '農場', '廃棄した農場（PRRSなど両農場の品目）', '担当', 'メモ', '取消']];
   for (const e of C.orderEvents(state.events.filter((e) => e.type !== 'void'))) {
     const it = (e.itemId && itemById(e.itemId)) || {};
     const d = new Date(e.ts);

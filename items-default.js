@@ -194,13 +194,13 @@ window.DEFAULT_ITEMS = [
  },
  {
   "id": "y_cm_17",
-  "name": "PRRS（CM）",
+  "name": "PRRS",
   "spec": "",
   "unit": "本",
   "category": "薬品",
-  "location": "CM農場",
+  "location": "CM農場・別棟",
   "supplier": "",
-  "note": "",
+  "note": "両農場で使う。入荷は一括、廃棄のときに農場を選ぶ",
   "min": 0,
   "active": true
  },
@@ -238,6 +238,6 @@ window.DEFAULT_ITEMS = [
   "supplier": "",
   "note": "",
   "min": 0,
-  "active": true
+  "active": false
  }
 ];
