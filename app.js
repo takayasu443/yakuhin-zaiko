@@ -1,9 +1,10 @@
-/* CM農場 薬品在庫アプリ（薬品棚卸表のアプリ化）  v1.0.3
+/* CM農場 薬品在庫アプリ（薬品棚卸表のアプリ化）  v1.0.4
  * 在庫アプリ（入出庫）v1.3.6 から分岐した別アプリ。通信方法（Dropbox 共有フォルダ・端末ごとの記録ファイル）は同じ。
  * 在庫アプリとは混ざらないようにしてある：
  *   ・公開URLが別、Dropbox の保存先フォルダが別（CM農場薬品在庫アプリ）
  *   ・端末内の保存キーが別（yk_…。在庫アプリは zk_…。同じ github.io でも互いに読まない）
  *   ・招待リンクの形が別（#ysetup=、中身の項目名も別）。互いのリンクを貼っても「不正」として取り込まない
+ * v1.0.4（2026-11-30）PRRS は12月から別棟だけ。農場を選ぶ欄をやめ、PRRS は別棟の品目に（SHARED_ITEMS を空に）
  * v1.0.2（2026-11-29）PRRS は両農場で使うので在庫を1つにまとめ（入荷は一括）、廃棄するときだけ農場（CM農場／別棟）を選ぶ。
  *   対象は SHARED_ITEMS の品目だけ。廃棄した農場は記録の stage に入る。1農場に集約したら SHARED_ITEMS から外し、品目の農場を直す
  * v1.0.0（2026-11-27）「試験版」の表示を外す（12/1 から本格運用）
@@ -15,7 +16,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.0.3';
+const APP_VERSION = '1.0.4';
 const C = window.ZKCore;
 const { CATEGORIES, LOCATIONS, STAGES, DAY, fingerprint, readQty, validateEvents, validateItems, validateExpected, validateSettings, pruneExpected, mergeEvents, mergeById, apiArg, b64url, unb64url, receiptEventId } = C;
 const DEFAULT_USERS = ['富樫', '富士', '宮本', '直人', '土居', '福田', '千葉', '古内'];
@@ -274,7 +275,7 @@ function renderPick(mode) {
 
 /** 使用後廃棄／入荷の数量入力。どちらも農場（CM農場・別棟）ごとの在庫に反映する */
 /** 両農場で使う品目（在庫は1つ、廃棄のときだけ農場を選ぶ）。v1.0.2：PRRS */
-const SHARED_ITEMS = ['y_cm_17'];
+const SHARED_ITEMS = [];     // v1.0.4（2026-11-30）：PRRS は12月から別棟だけになったので空に。また両農場の品目ができたら id を入れる
 const SHARED_LOC = 'CM農場・別棟';
 function openQtySheet(it, mode) {
   if (!it) return;

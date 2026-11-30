@@ -198,9 +198,9 @@ window.DEFAULT_ITEMS = [
   "spec": "",
   "unit": "本",
   "category": "薬品",
-  "location": "CM農場・別棟",
+  "location": "別棟",
   "supplier": "",
-  "note": "両農場で使う。入荷は一括、廃棄のときに農場を選ぶ",
+  "note": "2026-12 から別棟だけで使う",
   "min": 0,
   "active": true
  },
