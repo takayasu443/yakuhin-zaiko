@@ -1,4 +1,4 @@
-/* CM農場 薬品在庫アプリ（薬品棚卸表のアプリ化）  v1.0.2
+/* CM農場 薬品在庫アプリ（薬品棚卸表のアプリ化）  v1.0.3
  * 在庫アプリ（入出庫）v1.3.6 から分岐した別アプリ。通信方法（Dropbox 共有フォルダ・端末ごとの記録ファイル）は同じ。
  * 在庫アプリとは混ざらないようにしてある：
  *   ・公開URLが別、Dropbox の保存先フォルダが別（CM農場薬品在庫アプリ）
@@ -15,7 +15,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.0.2';
+const APP_VERSION = '1.0.3';
 const C = window.ZKCore;
 const { CATEGORIES, LOCATIONS, STAGES, DAY, fingerprint, readQty, validateEvents, validateItems, validateExpected, validateSettings, pruneExpected, mergeEvents, mergeById, apiArg, b64url, unb64url, receiptEventId } = C;
 const DEFAULT_USERS = ['富樫', '富士', '宮本', '直人', '土居', '福田', '千葉', '古内'];

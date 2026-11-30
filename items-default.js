@@ -2,7 +2,7 @@
 window.DEFAULT_ITEMS = [
  {
   "id": "y_cm_01",
-  "name": "フレックスコンボ",
+  "name": "３フレックスコンボ",
   "spec": "",
   "unit": "本",
   "category": "薬品",
@@ -164,9 +164,9 @@ window.DEFAULT_ITEMS = [
   "category": "薬品",
   "location": "CM農場",
   "supplier": "",
-  "note": "",
+  "note": "2026-11-30 使用しなくなったため管理外",
   "min": 0,
-  "active": true
+  "active": false
  },
  {
   "id": "y_cm_15",
